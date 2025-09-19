@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Dish } from '../../models/dish.model';
 import { httpResource } from '@angular/common/http';
@@ -36,24 +36,28 @@ export class DishDiscount {
     return dish;
   });
 
-  // TODO: Update the unit price when the selected dish changed
-  protected selectedDishUnitPrice = signal(0);
+  protected selectedDishUnitPrice = computed(()=> {
+    const selectedDish = this.selectedDish()
+    return selectedDish ? selectedDish.price : 0
+  });
 
-  protected quantity = signal(0);
+  protected quantity = linkedSignal<number>(()=> {
+    const selectedDish = this.selectedDish()
+    return selectedDish ? 1 : 0
+  });
 
-  // TODO: Update the discount when there is
-  // a discount concerning the selected dish.
-  // HINT : use the function
-  // getDishDiscountAmount(dish, quantity)
-  protected selectedDishDiscount = signal(0);
+  protected selectedDishDiscount = computed(()=> {
+    const selectedDish = this.selectedDish()
+    const quantity = this.quantity()
+    return selectedDish ? getDishDiscountAmount(selectedDish, quantity) : 0
+  });
 
-  // TODO: Update the total price based on the unit price
-  // the quantity and the discount applied if any
-  // HINT : total = (unitPrice * quantity )- discountAmount
-  protected total = signal(0);
-
-  // TODO: When the selected dish changed
-  // reset the value of the quantity to 1 :)
+  protected total = computed(()=> {
+        const selectedDish = this.selectedDish()
+        const quantity = this.quantity()
+        const discount = this.selectedDishDiscount()
+        return  selectedDish ? selectedDish.price * quantity - discount : 0
+  });
 
   protected decrementQuantity() {
     this.quantity.update((current) => (current - 1 < 0 ? 0 : current - 1));
