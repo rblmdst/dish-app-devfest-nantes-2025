@@ -1,10 +1,11 @@
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { CATEGORIES } from '../../../const';
-import { DishApi } from '../../services/dish-api';
+import { DISH_API_BASE_URL, DishApi } from '../../services/dish-api';
 import { Dish } from '../../models/dish.model';
 import { Router } from '@angular/router';
 import { DishForm } from '../../ui/dish-form/dish-form';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { httpResource } from '@angular/common/http';
 
 @Component({
   selector: 'app-dish-edit',
@@ -19,12 +20,8 @@ export class DishEdit {
   protected readonly categories = CATEGORIES;
   protected readonly dishId = input.required({ transform: numberAttribute });
   protected readonly errorMsg = 'An error occurred while loading data.';
- 
-  // TODO: instead of rxResource use httpResource to fetch the Dish 
-  protected dishRx = rxResource({
-    params: () => this.dishId(),
-    stream: ({ params: dishId }) => this.dishApiService.getDish(dishId),
-  });
+  
+  protected dishRx = httpResource<Dish>(()=> `${DISH_API_BASE_URL}/${this.dishId()}`);
 
   protected onEditDish(dish: Dish) {
     this.dishApiService.updateDish(dish.id, dish).subscribe({
